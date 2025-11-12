@@ -142,56 +142,77 @@ export default function MainContent({
 
     return (
         <>
-            <div className="flex flex-col w-full max-[500px]:w-full max-[500px]:ml-2">
-                <div className="sticky z-10 flex p-4 align-middle justify-center">
-                    <div className="grow mr-3">
-                        <div className="join w-full">
-                            <input
-                                type="text"
-                                className="input w-full"
-                                placeholder={t(k.SEARCH_PROMPTS)}
-                                onChange={event => {
-                                    setSearchTerm(event.target.value)
-                                    filterPrompts(selectedFolder, filterTags, event.target.value)
-                                }}
-                                ref={searchInputRef}
-                            />
+            <div className="flex flex-col w-full h-full max-[500px]:w-full max-[500px]:ml-2">
+                <div className="sticky top-0 z-20 backdrop-blur-sm bg-base-100/95 border-b border-base-300">
+                    <div className="flex flex-col gap-3 p-4">
+                        <div className="flex gap-3 items-center">
+                            <div className="flex-1">
+                                <input
+                                    type="text"
+                                    className="input input-bordered w-full focus:input-primary transition-colors"
+                                    placeholder={t(k.SEARCH_PROMPTS)}
+                                    onChange={event => {
+                                        setSearchTerm(event.target.value)
+                                        filterPrompts(selectedFolder, filterTags, event.target.value)
+                                    }}
+                                    ref={searchInputRef}
+                                />
+                            </div>
+                            <div className="flex gap-2 flex-shrink-0">
+                                <CompactToggle compact={compact} changeCompact={changeCompact} />
+                                <ThemeToggle />
+                            </div>
                         </div>
-                    </div>
-                    <div className="flex justify-center align-middle">
-                        <CompactToggle compact={compact} changeCompact={changeCompact} />
-                        <ThemeToggle />
+                        {searchTerm && (
+                            <div className="text-sm text-base-content/60 px-2">
+                                {t(k.SEARCH_RESULTS)}: <span className="font-semibold">{filteredPrompts?.length || 0}</span> {t(k.PROMPTS_FOUND)}
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {filteredPrompts && (
-                    <div className="h-full overflow-y-auto">
+                    <div className="flex-1 overflow-y-auto">
                         <div className={"flex p-4 pt-0 mx-3"}>
                             <Ad />
                         </div>
-                        <ul
-                            className="lg:grid lg:grid-cols-2 lg:gap-3 xl:grid-cols-3 flex flex-col z-0 mx-4 max-[500px]:mx-2 max-[500px]:mb-28"
-                            id="templates"
-                        >
-                            {filteredPrompts.map(prompt => (
-                                <Template
-                                    setPrompts={setPrompts}
-                                    filteredPrompts={filteredPrompts}
-                                    setFilteredPrompts={setFilteredPrompts}
-                                    categories={categories}
-                                    onClick={() => usePrompt(prompt.text)}
-                                    template={prompt}
-                                    key={prompt.id}
-                                    folders={folders}
-                                    filterTags={filterTags}
-                                    setFilterTags={setFilterTags}
-                                    filterPrompts={filterPrompts}
-                                    selectedFolder={selectedFolder}
-                                    searchTerm={searchTerm}
-                                    compact={compact}
-                                ></Template>
-                            ))}
-                        </ul>
+                        {filteredPrompts.length > 0 ? (
+                            <ul
+                                className="lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3 flex flex-col z-0 mx-4 pb-24 max-[500px]:mx-2"
+                                id="templates"
+                            >
+                                {filteredPrompts.map(prompt => (
+                                    <Template
+                                        setPrompts={setPrompts}
+                                        filteredPrompts={filteredPrompts}
+                                        setFilteredPrompts={setFilteredPrompts}
+                                        categories={categories}
+                                        onClick={() => usePrompt(prompt.text)}
+                                        template={prompt}
+                                        key={prompt.id}
+                                        folders={folders}
+                                        filterTags={filterTags}
+                                        setFilterTags={setFilterTags}
+                                        filterPrompts={filterPrompts}
+                                        selectedFolder={selectedFolder}
+                                        searchTerm={searchTerm}
+                                        compact={compact}
+                                    ></Template>
+                                ))}
+                            </ul>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center h-96 text-center px-4">
+                                <div className="text-6xl mb-4">📝</div>
+                                <h3 className="text-xl font-semibold text-base-content mb-2">
+                                    {t(k.NO_PROMPTS_FOUND)}
+                                </h3>
+                                <p className="text-base-content/60 mb-4">
+                                    {searchTerm
+                                        ? t(k.TRY_DIFFERENT_SEARCH)
+                                        : t(k.NO_PROMPTS_YET)}
+                                </p>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
@@ -206,38 +227,50 @@ export default function MainContent({
                     />
 
                     <div className="modal" ref={modalRef}>
-                        <div className="modal-box">
-                            {variables.map((variable, index) => (
-                                <div key={index}>
-                                    <div className="text-sm font-bold py-3">{variable}</div>
-                                    <textarea
-                                        autoFocus={index === 0}
-                                        className="textarea textarea-bordered w-full h-[25px]"
-                                        placeholder={`${t(k.ENTER_VALUE_FOR)} ${variable}${t(k._)}`}
-                                        value={textareaValues[index]} // Use value instead of defaultValue
-                                        onChange={e => {
-                                            const newValues = [...textareaValues]
-                                            newValues[index] = e.target.value
-                                            console.log(newValues[index])
-                                            setTextareaValues(newValues)
-                                        }}
-                                    ></textarea>
-                                </div>
-                            ))}
-
-                            <div className="modal-action">
-                                {localStorage.getItem("persist_variables") === "true" && (
-                                    <div>
-                                        <button
-                                            className={"btn"}
-                                            onClick={() => {
-                                                console.log("clearing!")
-                                                setTextareaValues(Array(variables.length).fill(""))
+                        <div className="modal-box max-w-lg">
+                            <h3 className="font-bold text-lg mb-4">{t(k.FILL_VARIABLES)}</h3>
+                            <div className="space-y-4 max-h-96 overflow-y-auto">
+                                {variables.map((variable, index) => (
+                                    <div key={index} className="form-control">
+                                        <label className="label">
+                                            <span className="label-text font-semibold">
+                                                {variable}
+                                            </span>
+                                            <span className="text-xs text-base-content/50">
+                                                {index + 1}/{variables.length}
+                                            </span>
+                                        </label>
+                                        <textarea
+                                            autoFocus={index === 0}
+                                            className="textarea textarea-bordered focus:textarea-primary resize-none h-12"
+                                            placeholder={`${t(k.ENTER_VALUE_FOR)} ${variable}${t(k._)}`}
+                                            value={textareaValues[index]}
+                                            onChange={e => {
+                                                const newValues = [...textareaValues]
+                                                newValues[index] = e.target.value
+                                                setTextareaValues(newValues)
                                             }}
-                                        >
-                                            Clear
-                                        </button>
+                                        ></textarea>
                                     </div>
+                                ))}
+                            </div>
+
+                            <div className="modal-action mt-6">
+                                <button
+                                    onClick={closeModal}
+                                    className="btn btn-ghost"
+                                >
+                                    {t(k.CANCEL)}
+                                </button>
+                                {localStorage.getItem("persist_variables") === "true" && (
+                                    <button
+                                        className="btn btn-outline"
+                                        onClick={() => {
+                                            setTextareaValues(Array(variables.length).fill(""))
+                                        }}
+                                    >
+                                        {t(k.CLEAR)}
+                                    </button>
                                 )}
 
                                 <button
@@ -249,7 +282,7 @@ export default function MainContent({
                                         closeModal()
                                     }}
                                     id="save-vars"
-                                    className="btn"
+                                    className="btn btn-primary"
                                 >
                                     {t(k.COPY)}
                                 </button>

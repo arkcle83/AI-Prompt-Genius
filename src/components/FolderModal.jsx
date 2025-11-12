@@ -20,27 +20,58 @@ export default function FolderModal({ onClose, setFolders }) {
         closeModal()
     }
 
+    const isValid = folderVal.trim().length > 0
+
     return (
         <div className="folder-modal-wrapper">
             <input defaultChecked type="checkbox" id={id} className="modal-toggle hidden" />
             <div className="modal">
-                <div className="modal-box">
-                    <div>
-                        <div className="text-sm font-bold py-3">{t(k.FOLDER_NAME)}</div>
+                <div className="modal-box max-w-sm">
+                    <h3 className="font-bold text-lg mb-4">{t(k.CREATE_NEW_FOLDER)}</h3>
+
+                    <div className="form-control">
+                        <label className="label">
+                            <span className="label-text font-semibold">{t(k.FOLDER_NAME)}</span>
+                            <span className="text-xs text-base-content/50">
+                                {folderVal.length}/18
+                            </span>
+                        </label>
+                        <input
+                            type="text"
+                            autoFocus
+                            maxLength="18"
+                            className="input input-bordered focus:input-primary"
+                            value={folderVal}
+                            placeholder={t(k.ENTER_FOLDER_NAME)}
+                            onChange={e => {
+                                setFolderVal(e.target.value)
+                            }}
+                            onKeyPress={e => {
+                                if (e.key === "Enter" && isValid) {
+                                    saveFolder()
+                                }
+                            }}
+                        />
+                        {folderVal.length === 0 && (
+                            <label className="label">
+                                <span className="label-text-alt text-base-content/50">{t(k.FOLDER_NAME_REQUIRED)}</span>
+                            </label>
+                        )}
                     </div>
-                    <input
-                        autoFocus
-                        maxLength="18"
-                        className="textarea textarea-bordered w-full h-[25px]"
-                        value={folderVal}
-                        placeholder={t(k.FOLDER_NAME)}
-                        onChange={e => {
-                            setFolderVal(e.target.value)
-                        }}
-                    ></input>
-                    <div className="modal-action">
-                        <button onClick={saveFolder} className="btn">
-                            {t(k.SAVE)}
+
+                    <div className="modal-action mt-6">
+                        <button
+                            onClick={closeModal}
+                            className="btn btn-ghost"
+                        >
+                            {t(k.CANCEL)}
+                        </button>
+                        <button
+                            onClick={saveFolder}
+                            className="btn btn-primary"
+                            disabled={!isValid}
+                        >
+                            {t(k.CREATE)}
                         </button>
                     </div>
                 </div>

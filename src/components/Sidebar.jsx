@@ -88,70 +88,88 @@ export default function Sidebar({
 
     return (
         <div>
-            <div className="max-[400px]:hidden max-[600px]:w-[160px] z-30 flex w-[230px] flex-col overflow-hidden h-full">
-                <div className="flex flex-col justify-between h-full border-r border-base-200 bg-base-200">
+            <div className="max-[400px]:hidden max-[600px]:w-[180px] z-30 flex w-[260px] flex-col overflow-hidden h-full">
+                <div className="flex flex-col justify-between h-full border-r border-base-300 bg-gradient-to-b from-base-200 to-base-100">
                     <div className="flex grow flex-col overflow-y-auto">
                         <Logo />
-                        <ul id="folderList" className="menu p-4 text-base-content sticky">
-                            {/* Sidebar content here */}
-                            <li
-                                key=""
-                                className="selected folder"
-                                data-folder-name="all"
-                                id="folder-"
-                            >
-                                <a onClick={() => selectFolder("")}>
-                                    <HomeIcon></HomeIcon>
-                                    {t(k.ALL_PROMPTS)}
-                                </a>
-                            </li>
-                            {folders.map(folder => (
-                                <Folder
-                                    id={`${t(k.FOLDER)}${folder}`}
-                                    key={folder}
-                                    folder={folder}
-                                    onClick={() => selectFolder(folder)}
-                                ></Folder>
-                            ))}
-                        </ul>
+                        <div className="px-4 py-3">
+                            <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/60 mb-2">
+                                {t(k.FOLDERS)}
+                            </h3>
+                            <ul id="folderList" className="space-y-1">
+                                {/* All Prompts */}
+                                <li
+                                    key=""
+                                    className="selected folder"
+                                    data-folder-name="all"
+                                    id="folder-"
+                                >
+                                    <a
+                                        onClick={() => selectFolder("")}
+                                        className="flex items-center px-3 py-2 rounded-lg transition-colors hover:bg-base-300/50 cursor-pointer group"
+                                    >
+                                        <HomeIcon></HomeIcon>
+                                        <span className="ml-3 truncate group-hover:text-primary transition-colors">
+                                            {t(k.ALL_PROMPTS)}
+                                        </span>
+                                    </a>
+                                </li>
+                                {/* Custom Folders */}
+                                {folders.map(folder => (
+                                    <Folder
+                                        id={`${t(k.FOLDER)}${folder}`}
+                                        key={folder}
+                                        folder={folder}
+                                        onClick={() => selectFolder(folder)}
+                                    ></Folder>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
-                    <ul className="menu p-3 text-base-content flex flex-col border-t-2 border-base-300">
-                        <li>
-                            <a onClick={newPrompt}>
-                                <PlusDoc /> {t(k.NEW_PROMPT)}
-                            </a>
-                        </li>
-                        <li>
-                            <a onClick={openFolderModal}>
-                                <PlusFolder /> {t(k.NEW_FOLDER)}
-                            </a>
-                        </li>
-                        {!isFullScreen && (
-                            <li>
-                                <a onClick={openFullscreen}>
-                                    {" "}
-                                    <ArrowNewWindow /> {t(k.OPEN_FULLSCREEN)}
-                                </a>
-                            </li>
-                        )}
 
-                        <li>
-                            <a onClick={openSettings}>
+                    {/* Action Buttons */}
+                    <div className="border-t border-base-300 bg-base-100 p-3">
+                        <div className="space-y-2">
+                            <button
+                                onClick={newPrompt}
+                                className="btn btn-sm w-full btn-primary gap-2 justify-start"
+                            >
+                                <PlusDoc /> {t(k.NEW_PROMPT)}
+                            </button>
+                            <button
+                                onClick={openFolderModal}
+                                className="btn btn-sm w-full btn-outline gap-2 justify-start"
+                            >
+                                <PlusFolder /> {t(k.NEW_FOLDER)}
+                            </button>
+                            {!isFullScreen && (
+                                <button
+                                    onClick={openFullscreen}
+                                    className="btn btn-sm w-full btn-ghost gap-2 justify-start"
+                                >
+                                    <ArrowNewWindow /> {t(k.OPEN_FULLSCREEN)}
+                                </button>
+                            )}
+                            <button
+                                onClick={openSettings}
+                                className="btn btn-sm w-full btn-ghost gap-2 justify-start"
+                            >
                                 <Cog /> {t(k.SETTINGS)}
-                            </a>
-                        </li>
-                    </ul>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div className="min-[400px]:hidden menu menu-horizontal bg-base-200 opacity-100 z-10 w-full flex absolute bottom-0">
-                <li className="w-1/2">
-                    <a onClick={newPrompt}>
+
+            {/* Mobile Bottom Menu */}
+            <div className="min-[400px]:hidden menu menu-horizontal bg-gradient-to-r from-base-200 to-base-100 border-t border-base-300 z-10 w-full flex absolute bottom-0">
+                <li className="flex-1">
+                    <a onClick={newPrompt} className="gap-2 justify-center">
                         <PlusDoc /> {t(k.NEW_PROMPT)}
                     </a>
                 </li>
-                <li className="w-1/2">
-                    <a onClick={openFullscreen}>
-                        {" "}
+                <li className="flex-1">
+                    <a onClick={openFullscreen} className="gap-2 justify-center">
                         <ArrowNewWindow /> {t(k.OPEN_FULLSCREEN)}
                     </a>
                 </li>

@@ -131,19 +131,21 @@ export default function Template({
                     if (e.target.classList.contains("mainClick")) onClick()
                 }}
                 id={template.id}
-                className="mainClick z-0 card w-full lg:mb-0 bg-base-200/50 shadow-md template mb-3 cursor-pointer transition-colors hover:bg-base-300/50"
+                className="mainClick z-0 card w-full lg:mb-0 bg-gradient-to-br from-base-200 to-base-300 shadow-lg template mb-3 cursor-pointer transition-all duration-200 hover:shadow-xl hover:from-base-100 hover:to-base-200 hover:scale-105 border border-base-300"
             >
-                <div className="mainClick z-0 card-body flex flex-row p-4 justify-between align-top">
-                    <div className="mainClick flex flex-col">
-                        <h2 className="card-title mainClick flex">{template.title ?? ""}</h2>
+                <div className="mainClick z-0 card-body flex flex-row p-5 justify-between align-top gap-4">
+                    <div className="mainClick flex flex-col flex-1 min-w-0">
+                        <h2 className="card-title mainClick flex text-lg font-bold truncate text-base-content">
+                            {template.title ?? ""}
+                        </h2>
                         {!compact && (
-                            <p className="text-base mainClick mb-1">
+                            <p className="text-sm text-base-content/70 mainClick mb-3 line-clamp-2">
                                 {template.description && template.description !== ""
                                     ? template.description
                                     : template.text ?? ""}
                             </p>
                         )}
-                        <div className={"flex flex-wrap"}>
+                        <div className={"flex flex-wrap gap-1"}>
                             {template.tags &&
                                 template.tags.map((tag, i) => (
                                     <Tag
@@ -155,16 +157,18 @@ export default function Template({
                                 ))}
                         </div>
                     </div>
-                    <div className={`mainClick buttons flex ${compactBtnClass}`}>
+                    <div className={`mainClick buttons flex gap-2 flex-shrink-0 ${compactBtnClass}`}>
                         <button
                             onClick={showModal}
-                            className="edit my-1 border-none btn p-1 bg-inherit"
+                            className="edit btn btn-sm btn-ghost hover:btn-primary transition-colors"
+                            title="Edit prompt"
                         >
                             <EditIcon></EditIcon>
                         </button>
                         <button
                             onClick={() => confirmRemove(template.id)}
-                            className="my-1 border-none btn p-1 bg-inherit"
+                            className="btn btn-sm btn-ghost hover:btn-error transition-colors"
+                            title="Delete prompt"
                         >
                             <TrashIcon></TrashIcon>
                         </button>
@@ -182,51 +186,72 @@ export default function Template({
                     />
 
                     <div className="modal">
-                        <div className="modal-box">
-                            <div>
-                                <div className="text-sm font-bold py-3">{t(k.TITLE)}</div>
-                                <textarea
-                                    onChange={e => setTitle(e.target.value)}
-                                    className="textarea textarea-bordered w-full h-[25px]"
-                                    autoFocus
-                                    defaultValue={template.title ?? ""}
-                                    placeholder={t(k.NAME_FOR_YOUR_PROMPT)}
-                                ></textarea>
-                                <div className="text-sm font-bold py-3">{t(k.TEXT)}</div>
-                                <textarea
-                                    onChange={e => setText(e.target.value)}
-                                    className="textarea textarea-bordered w-full h-[100px]"
-                                    defaultValue={template.text ?? ""}
-                                    placeholder={t(k.PROMPT_CONTENT_PLACEHOLDER)}
-                                ></textarea>
-                                <div className="text-sm font-bold py-3">{t(k.DESCRIPTION)}</div>
-                                <textarea
-                                    onChange={e => setDescription(e.target.value)}
-                                    className="textarea textarea-bordered w-full h-[50px]"
-                                    defaultValue={template.description ?? ""}
-                                    placeholder={t(k.DESCRIPTION_PLACEHOLDER)}
-                                ></textarea>
-                                <div className="text-sm font-bold py-3">{t(k.TAGS)}</div>
-                                {/* eslint-disable-next-line react/prop-types */}
-                                <div className="flex flex-wrap mb-2">
-                                    {template.tags &&
-                                        // eslint-disable-next-line react/prop-types
-                                        tags.map((tag, i) => (
-                                            <RemoveTag
-                                                tag={tag}
-                                                key={i}
-                                                onClick={() => removeTag(tag)}
-                                            ></RemoveTag>
-                                        ))}
+                        <div className="modal-box max-w-2xl">
+                            <h3 className="font-bold text-lg mb-4">{t(k.EDIT_PROMPT)}</h3>
+                            <div className="space-y-4">
+                                <div className="form-control">
+                                    <label className="label">
+                                        <span className="label-text font-semibold">{t(k.TITLE)}</span>
+                                    </label>
+                                    <textarea
+                                        onChange={e => setTitle(e.target.value)}
+                                        className="textarea textarea-bordered focus:textarea-primary resize-none h-12"
+                                        autoFocus
+                                        defaultValue={template.title ?? ""}
+                                        placeholder={t(k.NAME_FOR_YOUR_PROMPT)}
+                                    ></textarea>
                                 </div>
-                                <input
-                                    className="input input-bordered w-full h-[40px]"
-                                    placeholder={t(k.ENTER_TAG)}
-                                    ref={tagRef}
-                                    onKeyDown={handleKeyDown}
-                                ></input>
-                                <div className="text-sm font-bold py-3">{t(k.FOLDER1)}</div>
-                                <div>
+
+                                <div className="form-control">
+                                    <label className="label">
+                                        <span className="label-text font-semibold">{t(k.TEXT)}</span>
+                                    </label>
+                                    <textarea
+                                        onChange={e => setText(e.target.value)}
+                                        className="textarea textarea-bordered focus:textarea-primary resize-none h-24"
+                                        defaultValue={template.text ?? ""}
+                                        placeholder={t(k.PROMPT_CONTENT_PLACEHOLDER)}
+                                    ></textarea>
+                                </div>
+
+                                <div className="form-control">
+                                    <label className="label">
+                                        <span className="label-text font-semibold">{t(k.DESCRIPTION)}</span>
+                                    </label>
+                                    <textarea
+                                        onChange={e => setDescription(e.target.value)}
+                                        className="textarea textarea-bordered focus:textarea-primary resize-none h-16"
+                                        defaultValue={template.description ?? ""}
+                                        placeholder={t(k.DESCRIPTION_PLACEHOLDER)}
+                                    ></textarea>
+                                </div>
+
+                                <div className="form-control">
+                                    <label className="label">
+                                        <span className="label-text font-semibold">{t(k.TAGS)}</span>
+                                    </label>
+                                    <div className="flex flex-wrap gap-2 mb-3 p-2 bg-base-200 rounded">
+                                        {template.tags &&
+                                            tags.map((tag, i) => (
+                                                <RemoveTag
+                                                    tag={tag}
+                                                    key={i}
+                                                    onClick={() => removeTag(tag)}
+                                                ></RemoveTag>
+                                            ))}
+                                    </div>
+                                    <input
+                                        className="input input-bordered focus:input-primary"
+                                        placeholder={t(k.ENTER_TAG)}
+                                        ref={tagRef}
+                                        onKeyDown={handleKeyDown}
+                                    ></input>
+                                </div>
+
+                                <div className="form-control">
+                                    <label className="label">
+                                        <span className="label-text font-semibold">{t(k.FOLDER1)}</span>
+                                    </label>
                                     <FolderSelect
                                         folders={folders}
                                         selectedFolder={folder}
@@ -234,8 +259,18 @@ export default function Template({
                                     />
                                 </div>
                             </div>
-                            <div className="modal-action">
-                                <button className="btn" onClick={handleSave}>
+
+                            <div className="modal-action mt-6">
+                                <button
+                                    className="btn btn-ghost"
+                                    onClick={closeModal}
+                                >
+                                    {t(k.CANCEL)}
+                                </button>
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={handleSave}
+                                >
                                     {t(k.SAVE)}
                                 </button>
                             </div>
